@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "357952218191",
+    "project_id": "beach-app-b1d7b",
+    "storage_bucket": "beach-app-b1d7b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:357952218191:android:f57b5986260411ac90763a",
+        "android_client_info": {
+          "package_name": "com.lankacoastal.lanka_coastal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4pzam4FPvvIocdW56h-MGoRj9Nd5duqM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

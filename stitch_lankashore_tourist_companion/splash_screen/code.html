@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Smart Beach Tourist Companion - Splash Screen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#cde5ff",
+                    "surface-tint": "#006399",
+                    "primary-container": "#0077b6",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#e6e8ea",
+                    "on-tertiary-container": "#fff6ed",
+                    "on-tertiary-fixed-variant": "#51452e",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#4cd6fb",
+                    "on-surface-variant": "#404850",
+                    "secondary-fixed": "#b3ebff",
+                    "outline": "#707881",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#94ccff",
+                    "surface-container-low": "#f2f4f6",
+                    "primary": "#005d90",
+                    "on-tertiary-fixed": "#231a07",
+                    "outline-variant": "#bfc7d1",
+                    "inverse-on-surface": "#eff1f3",
+                    "on-primary-fixed-variant": "#004b74",
+                    "surface-dim": "#d8dadc",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed": "#001f27",
+                    "on-background": "#191c1e",
+                    "on-secondary-fixed-variant": "#004e5f",
+                    "surface-variant": "#e0e3e5",
+                    "surface-container-highest": "#e0e3e5",
+                    "background": "#f7f9fb",
+                    "on-primary": "#ffffff",
+                    "tertiary": "#65583f",
+                    "tertiary-container": "#7e7056",
+                    "surface": "#f7f9fb",
+                    "inverse-surface": "#2d3133",
+                    "secondary": "#00677d",
+                    "surface-container": "#eceef0",
+                    "on-surface": "#191c1e",
+                    "surface-bright": "#f7f9fb",
+                    "primary-fixed-dim": "#94ccff",
+                    "tertiary-fixed": "#f3e0c0",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#d6c4a6",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-container": "#50d9fe",
+                    "on-primary-fixed": "#001d32",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-container": "#f3f7ff",
+                    "on-secondary-container": "#005c70"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-gap": "32px",
+                    "gutter": "16px",
+                    "stack-md": "16px",
+                    "stack-lg": "24px",
+                    "container-margin": "20px",
+                    "stack-sm": "8px"
+            },
+            "fontFamily": {
+                    "display": ["Montserrat"],
+                    "body-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "label-md": ["Montserrat"],
+                    "label-sm": ["Montserrat"]
+            },
+            "fontSize": {
+                    "display": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "700"}],
+                    "headline-lg": ["28px", {"lineHeight": "34px", "fontWeight": "700"}],
+                    "headline-md": ["20px", {"lineHeight": "26px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .animate-fade-in {
+            animation: fadeIn 1.2s ease-out forwards;
+        }
+        .animate-slide-up {
+            animation: slideUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .wave-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            overflow: hidden;
+            line-height: 0;
+        }
+        .wave-path {
+            fill: #00B4D8;
+            fill-opacity: 0.1;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .bg-sunrise-overlay {
+            background: linear-gradient(180deg, rgba(25, 28, 30, 0.1) 0%, rgba(25, 28, 30, 0.4) 100%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-surface relative h-screen w-screen flex flex-col items-center justify-center overflow-hidden">
+<!-- Background Illustration Section -->
+<div class="absolute inset-0 z-0">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-[10s] scale-110 animate-[pulse_10s_ease-in-out_infinite]" data-alt="A cinematic, high-end tropical sunrise over a pristine Sri Lankan coastline. The scene features soft golden light reflecting off crystal clear turquoise waters, with silhouettes of leaning coconut palms against a pastel sky of pink and orange. The atmosphere is serene and luxurious, capturing the quiet beauty of a private beach at dawn with a sophisticated, light-mode aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuALh0lYFlu1VAc5f51M_crhlycfIqyolm_Sa4x1Bi_9-qo-O9mcQTFqEthw97GcJPoOxI1BnugQ6mSeNcC4pF037tX9GuFP-20kg14ILQ9RWa2fzNdGyob6Da5ZIsgb-SyXPCLzL8fK6OCBI-AsGHJk5YIDFfhFl7gy6qFLwSYvu5dDg7B3dTOGL9HL1j372DoBKWpvU2Mmzpp59ztSlhcTsrgnoO6Ku_DCZ7HlqTbVP2Xq0IPeEB9zO_SrzUq3a-KsE4vixHWyNDc');">
+</div>
+<div class="absolute inset-0 bg-sunrise-overlay"></div>
+</div>
+<!-- Subtle Wave Pattern Overlay -->
+<div class="wave-container z-10 pointer-events-none opacity-40">
+<svg preserveaspectratio="none" style="height: 100%; width: 100%;" viewbox="0 0 500 150">
+<path class="wave-path" d="M0.00,49.98 C149.99,150.00 349.20,-49.98 500.00,49.98 L500.00,150.00 L0.00,150.00 Z"></path>
+</svg>
+</div>
+<!-- Content Wrapper -->
+<main class="relative z-20 flex flex-col items-center justify-center px-gutter text-center">
+<!-- Logo Section -->
+<div class="animate-fade-in opacity-0" style="animation-delay: 0.3s;">
+<div class="relative mb-stack-lg">
+<!-- Ambient Shadow Container -->
+<div class="absolute inset-0 blur-[30px] bg-primary-container/20 rounded-full scale-110"></div>
+<img alt="Smart Beach Logo" class="w-32 h-32 md:w-40 md:h-40 rounded-xl relative z-10 drop-shadow-[0_20px_40px_rgba(0,119,182,0.15)] active:scale-95 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsuhca1ddra1paZzmTY5K-PjZ4GlRdN9iuGdCwk4XyqPqxKWoMTzEBXUqewhAvwwQVbeltQcUhzTU3t3vnQvc8MZzWtkLMaqUKJYPtUikAYbUWrwMUqUDw4Bohxgwc75KoSlDcW2Qi9Y6MMA50EWqNfMwl-Dw48CYrBc29EiidCeiYe3DR4jS3H1QTtXR_x9KgSLmRAZD0CPzC56H-ITnUKOnggxw_C9yzxSyLblDYcQa2TJi3WMXxhDVa61iYEJ34QRr_gTjG6es"/>
+</div>
+</div>
+<!-- Typography Section -->
+<div class="animate-slide-up opacity-0 space-y-2" style="animation-delay: 0.6s;">
+<h1 class="font-display text-display text-white drop-shadow-md tracking-tight leading-none md:text-[56px]">
+                Smart Beach<br/>Tourist Companion
+            </h1>
+<p class="font-body-lg text-body-lg text-white/90 font-medium tracking-wide">
+                Discover Sri Lanka's Beaches Smarter
+            </p>
+</div>
+<!-- Progress/Loading Indicator -->
+<div class="mt-12 w-48 h-1 bg-white/20 rounded-full overflow-hidden animate-fade-in opacity-0" style="animation-delay: 1.2s;">
+<div class="h-full bg-secondary-container w-0 rounded-full shadow-[0_0_10px_#50d9fe] transition-all duration-[3000ms] ease-out" id="progress-bar"></div>
+</div>
+<!-- Location Badge (Contextual Detail) -->
+<div class="mt-stack-lg flex items-center gap-2 animate-fade-in opacity-0 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20" style="animation-delay: 1.5s;">
+<span class="material-symbols-outlined text-white text-[18px]">location_on</span>
+<span class="text-white font-label-md text-label-md uppercase tracking-widest">Sri Lanka</span>
+</div>
+</main>
+<!-- Interactive Layer: Vanilla JS for subtle micro-interaction -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate progress bar
+            const progressBar = document.getElementById('progress-bar');
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+            }, 500);
+
+            // Subtle mouse parallax effect for the logo
+            document.addEventListener('mousemove', (e) => {
+                const logo = document.querySelector('.drop-shadow-\\[0_20px_40px_rgba\\(0\\,119\\,182\\,0\\.15\\)\\]');
+                if (logo) {
+                    const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+                    const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+                    logo.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+                }
+            });
+            
+            // Simulation of transition to main app (for UX feel)
+            setTimeout(() => {
+                console.log("Ready to navigate to Home...");
+            }, 3500);
+        });
+    </script>
+</body></html>

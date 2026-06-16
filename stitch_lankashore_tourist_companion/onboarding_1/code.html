@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lanka Coastal - Onboarding</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#cde5ff",
+                    "surface-tint": "#006399",
+                    "primary-container": "#0077b6",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#e6e8ea",
+                    "on-tertiary-container": "#fff6ed",
+                    "on-tertiary-fixed-variant": "#51452e",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#4cd6fb",
+                    "on-surface-variant": "#404850",
+                    "secondary-fixed": "#b3ebff",
+                    "outline": "#707881",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#94ccff",
+                    "surface-container-low": "#f2f4f6",
+                    "primary": "#005d90",
+                    "on-tertiary-fixed": "#231a07",
+                    "outline-variant": "#bfc7d1",
+                    "inverse-on-surface": "#eff1f3",
+                    "on-primary-fixed-variant": "#004b74",
+                    "surface-dim": "#d8dadc",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed": "#001f27",
+                    "on-background": "#191c1e",
+                    "on-secondary-fixed-variant": "#004e5f",
+                    "surface-variant": "#e0e3e5",
+                    "surface-container-highest": "#e0e3e5",
+                    "background": "#f7f9fb",
+                    "on-primary": "#ffffff",
+                    "tertiary": "#65583f",
+                    "tertiary-container": "#7e7056",
+                    "surface": "#f7f9fb",
+                    "inverse-surface": "#2d3133",
+                    "secondary": "#00677d",
+                    "surface-container": "#eceef0",
+                    "on-surface": "#191c1e",
+                    "surface-bright": "#f7f9fb",
+                    "primary-fixed-dim": "#94ccff",
+                    "tertiary-fixed": "#f3e0c0",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#d6c4a6",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-container": "#50d9fe",
+                    "on-primary-fixed": "#001d32",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-container": "#f3f7ff",
+                    "on-secondary-container": "#005c70",
+                    "coral": "#FF7F50" /* Brand Anchor Coral */
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-gap": "32px",
+                    "gutter": "16px",
+                    "stack-md": "16px",
+                    "stack-lg": "24px",
+                    "container-margin": "20px",
+                    "stack-sm": "8px"
+            },
+            "fontFamily": {
+                    "display": ["Montserrat"],
+                    "body-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "label-md": ["Montserrat"],
+                    "label-sm": ["Montserrat"]
+            },
+            "fontSize": {
+                    "display": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "700"}],
+                    "headline-lg": ["28px", {"lineHeight": "34px", "fontWeight": "700"}],
+                    "headline-md": ["20px", {"lineHeight": "26px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #f7f9fb;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 180, 216, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(244, 225, 193, 0.3) 0px, transparent 50%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .coral-shadow {
+            box-shadow: 0 10px 25px -5px rgba(255, 127, 80, 0.3);
+        }
+
+        .ambient-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Subtle wave pattern */
+        .wave-bg {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3%3Cpath fill='%23000' fill-opacity='1' d='M0,160L48,176C96,192,192,224,288,224C384,224,480,192,576,165.3C672,139,768,117,864,128C960,139,1056,181,1152,197.3C1248,213,1344,203,1392,197.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            mask-size: cover;
+            mask-repeat: no-repeat;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-background flex items-center justify-center p-gutter">
+<!-- Suppression of Shell: This is Onboarding (Linear/Transactional) -->
+<main class="w-full max-w-md mx-auto flex flex-col items-center">
+<!-- Top Skip Action -->
+<div class="w-full flex justify-end mb-stack-lg">
+<button class="text-secondary font-label-md transition-opacity hover:opacity-70 active:scale-95 duration-200">
+                Skip
+            </button>
+</div>
+<!-- Onboarding Card -->
+<div class="glass-card w-full rounded-[24px] overflow-hidden shadow-[0_20px_40px_rgba(0,119,182,0.08)] flex flex-col">
+<!-- Illustration Area -->
+<div class="relative w-full aspect-[4/5] overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A breathtaking view of a secluded Sri Lankan beach at sunrise. The water is a crystal-clear turquoise, gently lapping against pristine white sands. Palm trees lean gracefully over the shoreline under a soft, golden sky with hints of pastel pink. The overall atmosphere is incredibly serene, luxurious, and inviting, capturing the essence of a high-end tropical getaway with soft natural lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKlXJAxhCwK_N3Vmg6PrSGZHXv437L7a765C_F9mCGtg_T42WGH4XWHBfy1u49i7IE1aIOauT8fJrc0lc0peByeGm8KTf9sVGcvirqkFgpk4XhQ_mdfRBKYgra3zP0X23o6dSvCmmgRxxiKG4kVoG42YECTgSwGwNdHxQONnXqS73892bXe3YOBXk2w1HbUL9z50qV97bE3oa5LejMdEeWP36RHkOgLH006Hbi9d0-2971DHMWDCFJ-UVAUIBqtb5GlZH_vBe3Pd8"/>
+<!-- Artistic Gradient Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+</div>
+<!-- Content Area -->
+<div class="p-8 flex flex-col items-center text-center">
+<!-- Pagination Dots -->
+<div class="flex gap-2 mb-stack-lg">
+<div class="w-8 h-2 rounded-full bg-primary transition-all duration-300"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant transition-all duration-300"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant transition-all duration-300"></div>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-stack-sm">
+                    Discover Beautiful Beaches
+                </h1>
+<p class="text-on-surface-variant font-body-md mb-stack-lg px-4">
+                    Explore Sri Lanka's most stunning beaches with curated guides and expert local insights.
+                </p>
+<!-- Action Button -->
+<button class="w-full bg-coral py-4 px-8 rounded-xl text-white font-label-md coral-shadow flex items-center justify-center gap-2 group transition-all duration-300 active:scale-95">
+                    Next
+                    <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Decorative Background Element -->
+<div class="fixed bottom-0 left-0 w-full h-32 bg-secondary/5 wave-bg -z-10"></div>
+</main>
+<script>
+        // Micro-interaction: Subtle parallax on the card based on mouse move (Desktop only)
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth < 768) return;
+            
+            const card = document.querySelector('.glass-card');
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 50;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 50;
+            
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // Soft entry animation
+        window.addEventListener('DOMContentLoaded', () => {
+            const card = document.querySelector('.glass-card');
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0px)';
+            }, 100);
+        });
+    </script>
+</body></html>

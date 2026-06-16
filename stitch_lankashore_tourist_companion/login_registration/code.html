@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Login | Lanka Coastal</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#cde5ff",
+                    "surface-tint": "#006399",
+                    "primary-container": "#0077b6",
+                    "on-secondary": "#ffffff",
+                    "surface-container-high": "#e6e8ea",
+                    "on-tertiary-container": "#fff6ed",
+                    "on-tertiary-fixed-variant": "#51452e",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#4cd6fb",
+                    "on-surface-variant": "#404850",
+                    "secondary-fixed": "#b3ebff",
+                    "outline": "#707881",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#94ccff",
+                    "surface-container-low": "#f2f4f6",
+                    "primary": "#005d90",
+                    "on-tertiary-fixed": "#231a07",
+                    "outline-variant": "#bfc7d1",
+                    "inverse-on-surface": "#eff1f3",
+                    "on-primary-fixed-variant": "#004b74",
+                    "surface-dim": "#d8dadc",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed": "#001f27",
+                    "on-background": "#191c1e",
+                    "on-secondary-fixed-variant": "#004e5f",
+                    "surface-variant": "#e0e3e5",
+                    "surface-container-highest": "#e0e3e5",
+                    "background": "#f7f9fb",
+                    "on-primary": "#ffffff",
+                    "tertiary": "#65583f",
+                    "tertiary-container": "#7e7056",
+                    "surface": "#f7f9fb",
+                    "inverse-surface": "#2d3133",
+                    "secondary": "#00677d",
+                    "surface-container": "#eceef0",
+                    "on-surface": "#191c1e",
+                    "surface-bright": "#f7f9fb",
+                    "primary-fixed-dim": "#94ccff",
+                    "tertiary-fixed": "#f3e0c0",
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#d6c4a6",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-container": "#50d9fe",
+                    "on-primary-fixed": "#001d32",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-container": "#f3f7ff",
+                    "on-secondary-container": "#005c70"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-gap": "32px",
+                    "gutter": "16px",
+                    "stack-md": "16px",
+                    "stack-lg": "24px",
+                    "container-margin": "20px",
+                    "stack-sm": "8px"
+            },
+            "fontFamily": {
+                    "display": ["Montserrat"],
+                    "body-lg": ["Montserrat"],
+                    "headline-lg-mobile": ["Montserrat"],
+                    "headline-lg": ["Montserrat"],
+                    "headline-md": ["Montserrat"],
+                    "body-md": ["Montserrat"],
+                    "label-md": ["Montserrat"],
+                    "label-sm": ["Montserrat"]
+            },
+            "fontSize": {
+                    "display": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "700"}],
+                    "headline-lg": ["28px", {"lineHeight": "34px", "fontWeight": "700"}],
+                    "headline-md": ["20px", {"lineHeight": "26px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    display: inline-block;
+    vertical-align: middle
+    }
+.glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3)
+    }
+.hero-bg {
+    background-image: linear-gradient(to bottom, rgba(0, 93, 144, 0.2), rgba(0, 0, 0, 0.4)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuBw7B_Jj1F0E9tPgBgAv_6GBLfW8YTCCcM4_2zNmkE-70WGnsSCzK_K70GRtjTKtZ219S106EUN19cN08loIZsthNSmlLPYApLa1NirzpWuz9D9ZO_JddXpKJtI-1WPhZGu7cA-jMmjTDhilx8ZlpAR_7zzGpU7ozR7398ONK49rrxzyei6Dawym7vzKqX2gbZGW0IsfavIAs_LTkbyXRX-pudD3ugWNFsYQe4Ks0zt9NtjRzbvo9IhzUmS4kZqTN5WG_a_22ppqvQ);
+    background-size: cover;
+    background-position: center
+    }
+.coral-button {
+    background-color: #FF7F50;
+    box-shadow: 0 4px 14px 0 rgba(255, 127, 80, 0.39)
+    }
+.wave-transition {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23000' fill-opacity='1' d='M0,160L48,176C96,192,192,224,288,224C384,224,480,192,576,165.3C672,139,768,117,864,128C960,139,1056,181,1152,181.3C1248,181,1344,139,1392,117.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+    mask-size: cover;
+    mask-repeat: no-repeat
+    }</style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background font-body-md text-on-background min-h-screen flex flex-col items-center justify-center relative">
+<!-- High-resolution background -->
+<div class="fixed inset-0 z-0 hero-bg" data-alt="A breathtaking aerial view of a pristine Sri Lankan beach at sunset, featuring turquoise waves gently lapping against golden sands. The sky is a gradient of soft orange and deep blue, casting a serene and luxury tropical atmosphere. Palm trees sway gently along the coastline under a clear, warm sky. The overall lighting is cinematic and high-end, evoking a sense of calm and premium travel experience."></div>
+<!-- Main Container -->
+<main class="z-10 w-full max-w-md px-container-margin py-stack-lg relative">
+<!-- Branding -->
+<header class="text-center mb-10">
+<h1 class="font-display text-display text-white mb-2 tracking-tight">Lanka Coastal</h1>
+<p class="font-body-md text-white/90">Your expert companion for the sun-kissed coast.</p>
+</header>
+<!-- Auth Card -->
+<div class="glass-panel rounded-[24px] p-8 shadow-[0_20px_40px_rgba(0,119,182,0.15)] flex flex-col gap-stack-lg">
+<div class="space-y-stack-sm text-center">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary">Welcome Back</h2>
+<p class="font-label-md text-label-md text-on-surface-variant">Sign in to continue your journey</p>
+</div>
+<!-- Social Logins -->
+<div class="flex flex-col gap-stack-sm">
+<button class="w-full flex items-center justify-center gap-3 bg-white hover:bg-surface-container-low transition-colors py-3 px-6 rounded-xl border border-outline-variant text-on-surface font-label-md active:scale-[0.98] duration-200">
+<svg class="w-5 h-5" viewbox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 6.27l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+</svg>
+                    Continue with Google
+                </button>
+<button class="w-full flex items-center justify-center gap-3 bg-black hover:bg-black/90 transition-colors py-3 px-6 rounded-xl text-white font-label-md active:scale-[0.98] duration-200">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M17.05 20.28c-.96 0-2.04-.6-3.22-.6-1.2 0-2.07.59-3.11.59-1.41 0-4.29-5.11-4.29-8.15 0-3.09 1.91-4.73 3.73-4.73 1.14 0 2.01.63 3.12.63 1.08 0 1.76-.63 3.14-.63 1.29 0 2.92.74 3.79 1.93-2.68 1.34-2.25 4.92.42 6.07-.88 2.37-2.5 4.89-3.58 4.89zm-4.32-15.35c0-1.29 1.14-2.4 2.38-2.4.15 0 .29.02.43.05-.07 1.41-1.24 2.52-2.38 2.52-.16 0-.31-.02-.43-.05v-.12z"></path>
+</svg>
+                    Continue with Apple
+                </button>
+</div>
+<!-- Divider -->
+<div class="flex items-center gap-4 py-2">
+<div class="h-[1px] bg-outline-variant/30 flex-1"></div>
+<span class="text-label-sm text-outline uppercase tracking-wider">or</span>
+<div class="h-[1px] bg-outline-variant/30 flex-1"></div>
+</div>
+<!-- Email Login Form -->
+<form class="flex flex-col gap-stack-md" id="loginForm" onsubmit="return false;">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-on-surface-variant px-1" for="email">Email Address</label>
+<input class="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-body-md" id="email" placeholder="hello@lankacoastal.com" required="" type="email"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center px-1">
+<label class="font-label-sm text-on-surface-variant" for="password">Password</label>
+<a class="text-label-sm text-primary hover:underline transition-all" href="#">Forgot?</a>
+</div>
+<div class="relative">
+<input class="w-full bg-white border border-outline-variant/50 rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-body-md pr-12" id="password" placeholder="••••••••" required="" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined" style="font-size: 20px;">visibility</span>
+</button>
+</div>
+</div>
+<button class="coral-button w-full py-4 rounded-xl text-white font-headline-md mt-2 active:scale-95 transition-all duration-200" type="submit">
+                    Sign In
+                </button>
+</form>
+<!-- Registration Footer -->
+<div class="text-center space-y-4">
+<p class="font-label-md text-on-surface-variant">
+                    Don't have an account? 
+                    <a class="text-primary font-bold hover:underline" href="#">Sign Up</a>
+</p>
+<div class="pt-2">
+<button class="w-full py-3 px-6 rounded-xl border-2 border-secondary text-secondary font-label-md hover:bg-secondary/5 active:scale-95 transition-all">
+                        Continue as Guest
+                    </button>
+</div>
+</div>
+</div>
+<!-- Footer Links -->
+<footer class="mt-8 text-center space-x-6">
+<a class="text-label-sm text-white/70 hover:text-white transition-colors" href="#">Privacy Policy</a>
+<a class="text-label-sm text-white/70 hover:text-white transition-colors" href="#">Terms of Service</a>
+</footer>
+</main>
+<!-- Subtle atmospheric wave pattern at the bottom -->
+<div class="fixed bottom-0 left-0 w-full h-32 bg-primary/10 opacity-30 z-0 wave-transition pointer-events-none"></div>
+<script>
+        // Simple micro-interaction for the password visibility toggle
+        document.querySelector('button[type="button"]').addEventListener('click', function() {
+            const input = document.getElementById('password');
+            const icon = this.querySelector('.material-symbols-outlined');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        });
+
+        // Add a subtle parallax effect on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const bg = document.querySelector('.hero-bg');
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+            bg.style.transform = `scale(1.05) translate(${moveX}px, ${moveY}px)`;
+        });
+    </script>
+</body></html>

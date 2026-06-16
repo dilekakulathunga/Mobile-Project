@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lanka Coastal - Plan Your Perfect Beach Day</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#cde5ff",
+            "surface-tint": "#006399",
+            "primary-container": "#0077b6",
+            "on-secondary": "#ffffff",
+            "surface-container-high": "#e6e8ea",
+            "on-tertiary-container": "#fff6ed",
+            "on-tertiary-fixed-variant": "#51452e",
+            "error-container": "#ffdad6",
+            "secondary-fixed-dim": "#4cd6fb",
+            "on-surface-variant": "#404850",
+            "secondary-fixed": "#b3ebff",
+            "outline": "#707881",
+            "on-error": "#ffffff",
+            "inverse-primary": "#94ccff",
+            "surface-container-low": "#f2f4f6",
+            "primary": "#005d90",
+            "on-tertiary-fixed": "#231a07",
+            "outline-variant": "#bfc7d1",
+            "inverse-on-surface": "#eff1f3",
+            "on-primary-fixed-variant": "#004b74",
+            "surface-dim": "#d8dadc",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#001f27",
+            "on-background": "#191c1e",
+            "on-secondary-fixed-variant": "#004e5f",
+            "surface-variant": "#e0e3e5",
+            "surface-container-highest": "#e0e3e5",
+            "background": "#f7f9fb",
+            "on-primary": "#ffffff",
+            "tertiary": "#65583f",
+            "tertiary-container": "#7e7056",
+            "surface": "#f7f9fb",
+            "inverse-surface": "#2d3133",
+            "secondary": "#00677d",
+            "surface-container": "#eceef0",
+            "on-surface": "#191c1e",
+            "surface-bright": "#f7f9fb",
+            "primary-fixed-dim": "#94ccff",
+            "tertiary-fixed": "#f3e0c0",
+            "on-error-container": "#93000a",
+            "tertiary-fixed-dim": "#d6c4a6",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#50d9fe",
+            "on-primary-fixed": "#001d32",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#f3f7ff",
+            "on-secondary-container": "#005c70"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "section-gap": "32px",
+            "gutter": "16px",
+            "stack-md": "16px",
+            "stack-lg": "24px",
+            "container-margin": "20px",
+            "stack-sm": "8px"
+          },
+          "fontFamily": {
+            "display": ["Montserrat"],
+            "body-lg": ["Montserrat"],
+            "headline-lg-mobile": ["Montserrat"],
+            "headline-lg": ["Montserrat"],
+            "headline-md": ["Montserrat"],
+            "body-md": ["Montserrat"],
+            "label-md": ["Montserrat"],
+            "label-sm": ["Montserrat"]
+          },
+          "fontSize": {
+            "display": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+            "headline-lg-mobile": ["24px", {"lineHeight": "30px", "fontWeight": "700"}],
+            "headline-lg": ["28px", {"lineHeight": "34px", "fontWeight": "700"}],
+            "headline-md": ["20px", {"lineHeight": "26px", "fontWeight": "600"}],
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .coral-shadow {
+      box-shadow: 0 10px 25px -5px rgba(255, 127, 80, 0.4);
+    }
+    .wave-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 40%;
+      background: linear-gradient(180deg, transparent, #00B4D810);
+      clip-path: polygon(0 60%, 15% 55%, 30% 65%, 45% 58%, 60% 68%, 75% 62%, 90% 72%, 100% 65%, 100% 100%, 0 100%);
+      z-index: -1;
+    }
+    .float-anim {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background h-screen flex flex-col justify-between overflow-hidden relative">
+<!-- Background Wave Pattern -->
+<div class="wave-bg"></div>
+<div class="absolute top-0 right-0 p-10 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-[200px]" style="font-variation-settings: 'FILL' 0;">wb_sunny</span>
+</div>
+<!-- Top bar (Suppressed BottomNavBar/TopAppBar as per task instructions for onboarding) -->
+<header class="flex justify-between items-center px-gutter pt-8 z-10">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">waves</span>
+</div>
+<span class="font-display text-headline-md text-primary tracking-tight">Lanka Coastal</span>
+</div>
+<button class="text-on-surface-variant font-label-md text-label-md px-4 py-2 hover:bg-surface-container-high rounded-full transition-colors active:scale-95 duration-200">
+      Skip
+    </button>
+</header>
+<!-- Illustration Canvas -->
+<main class="flex-grow flex flex-col items-center justify-center px-gutter text-center space-y-10">
+<!-- Central Illustration Bento -->
+<div class="relative w-full max-w-sm aspect-square flex items-center justify-center">
+<!-- Background Circle Glow -->
+<div class="absolute inset-0 bg-primary-fixed/30 rounded-full blur-3xl scale-90"></div>
+<!-- Main Scene Container -->
+<div class="relative w-full h-full flex items-center justify-center">
+<!-- The "Sunset" Main Graphic -->
+<div class="relative z-10 w-72 h-72 rounded-3xl overflow-hidden glass-card shadow-[0_20px_40px_rgba(0,119,182,0.1)] float-anim">
+<img class="w-full h-full object-cover" data-alt="A cinematic sunset over a pristine Sri Lankan beach with turquoise waters gently lapping onto golden sands. The sky is a gradient of deep orange, coral, and soft violet with wispy clouds catching the last light. The overall mood is incredibly serene and luxurious, using a soft aquatic color palette. High-end minimal photography style with professional lighting and expansive horizon." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr1M5md2Epfh1yVDxT_fGnbIAfWQUq7bPup2sgkb0EJ1KiI4UKJH0jkkncGEn83nJxfR8Cy4-le3s9R3UzJ_PcpEge7YpFaxEuhrnJWkA4fcebIvusyclGfGwhJJHjfJqkj5sAkPezQS6ey3LsGvguJO3nfEpRIEyzSSXqBx-80jRjqlofMGFTDR7ABlr3ZlW1Y1QbTfcYsxaRBC1eb6XOCVTLftSRSt28oEEmCdc8X61uETUEO9UnS6xp883kXmrD-vjLy34Pkso"/>
+<!-- Weather Overlay Elements -->
+<div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
+<!-- Floating UI Tags -->
+<div class="absolute top-4 left-4 flex gap-2">
+<div class="glass-card px-3 py-1.5 rounded-full flex items-center gap-1.5 text-primary text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">device_thermostat</span>
+              29°C
+            </div>
+</div>
+<div class="absolute bottom-6 left-6 right-6 flex justify-between items-end">
+<div class="text-white">
+<p class="font-label-sm text-label-sm opacity-80">Ideal visiting</p>
+<p class="font-headline-md text-headline-md">16:30 — 18:45</p>
+</div>
+<div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">wb_twilight</span>
+</div>
+</div>
+</div>
+<!-- Floating Decorative Elements -->
+<div class="absolute top-10 -right-4 z-20 glass-card p-3 rounded-2xl shadow-lg border-white/50 animate-[bounce_4s_infinite]">
+<span class="material-symbols-outlined text-[#FFD700] text-4xl" style="font-variation-settings: 'FILL' 1;">sunny</span>
+</div>
+<div class="absolute -bottom-2 -left-4 z-20 glass-card p-4 rounded-2xl shadow-lg border-white/50 animate-[bounce_5s_infinite]">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container/50 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 0;">schedule</span>
+</div>
+<div class="text-left">
+<p class="text-primary font-label-sm text-[10px] uppercase tracking-wider">High Tide</p>
+<p class="text-on-surface font-headline-md text-label-md">09:15 AM</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Text Content Section -->
+<div class="space-y-4 max-w-md">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface px-4">
+        Plan Your Perfect Beach Day
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant px-8 leading-relaxed">
+        Check weather, sunrise, sunset, and ideal visiting times to ensure the most serene coastal experience.
+      </p>
+</div>
+</main>
+<!-- Footer Navigation -->
+<footer class="px-container-margin pb-12 pt-8 space-y-8">
+<!-- Progress Indicator -->
+<div class="flex justify-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary-fixed"></div>
+<div class="w-8 h-2 rounded-full bg-primary transition-all duration-500"></div>
+<div class="w-2 h-2 rounded-full bg-primary-fixed"></div>
+</div>
+<!-- Action Button -->
+<div class="w-full">
+<button class="w-full h-16 bg-[#FF7F50] text-white rounded-[16px] font-headline-md text-headline-md coral-shadow flex items-center justify-center gap-2 group hover:brightness-105 active:scale-95 transition-all duration-200">
+        Next
+        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+</footer>
+<script>
+    // Micro-interaction: Subtle mouse tracking effect for the glass card
+    document.addEventListener('mousemove', (e) => {
+      const card = document.querySelector('.float-anim');
+      if (card) {
+        const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+        const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+        card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+      }
+    });
+
+    // Reset card on mouse leave
+    document.addEventListener('mouseleave', () => {
+      const card = document.querySelector('.float-anim');
+      if (card) {
+        card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+      }
+    });
+  </script>
+</body></html>

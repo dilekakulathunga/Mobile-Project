@@ -1,5 +1,12 @@
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../providers/app_state.dart';
+import '../../services/google_places_service.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
 
@@ -11,9 +18,133 @@ class SafetyScreen extends StatefulWidget {
 }
 
 class _SafetyScreenState extends State<SafetyScreen> {
-  // Expandable guidelines state
+  final GooglePlacesService _placesService = GooglePlacesService();
+  
+  double? _userLat;
+  double? _userLng;
+  String _currentCity = 'Galle';
+  bool _isLoadingEmergency = true;
+  
+  List<Map<String, dynamic>> _nearbyHospitals = [];
+  List<Map<String, dynamic>> _nearbyPoliceStations = [];
+
+  // Expandable guidelines state (retaining existing functionality)
   bool _ripCurrentExpanded = false;
   bool _sunHeatExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeLocationAndServices();
+  }
+
+  Future<void> _initializeLocationAndServices() async {
+    setState(() {
+      _isLoadingEmergency = true;
+    });
+
+    try {
+      // Check location permissions
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 4),
+        );
+        _userLat = position.latitude;
+        _userLng = position.longitude;
+        
+        // Reverse geocode to get town name
+        await _fetchCityName(_userLat!, _userLng!);
+      }
+    } catch (e) {
+      debugPrint('Location fetching error for emergency: $e');
+    }
+
+    // Default coordinate fallbacks if location is disabled
+    _userLat ??= 6.0535; // Galle
+    _userLng ??= 80.2210;
+
+    await _fetchEmergencyServices();
+  }
+
+  Future<void> _fetchCityName(double lat, double lng) async {
+    try {
+      final url = Uri.parse('https://nominatim.openstreetmap.org/reverse?format=json&lat=$lat&lon=$lng&zoom=14');
+      final res = await http.get(url, headers: {'User-Agent': 'PearlWay/1.0'});
+      if (res.statusCode == 200) {
+        final data = json.decode(res.body);
+        final addr = data['address'];
+        if (addr != null) {
+          final city = addr['city'] ?? addr['town'] ?? addr['suburb'] ?? addr['village'] ?? '';
+          if (city.isNotEmpty) {
+            _currentCity = city;
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Reverse geocoding error: $e');
+    }
+  }
+
+  double _calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    const p = 0.017453292519943295; // pi / 180
+    final a = 0.5 - cos((lat2 - lat1) * p) / 2 +
+        cos(lat1 * p) * cos(lat2 * p) *
+            (1 - cos((lon2 - lon1) * p)) / 2;
+    return 12742 * asin(sqrt(a)); // 2 * R; R = 6371 km
+  }
+
+  Future<void> _fetchEmergencyServices() async {
+    if (_userLat == null || _userLng == null) return;
+
+    final appState = Provider.of<AppState>(context, listen: false);
+    bool isCoastal = false;
+    for (var beach in appState.beaches) {
+      final dist = _calculateDistance(_userLat!, _userLng!, beach.latitude, beach.longitude);
+      if (dist < 15.0) {
+        isCoastal = true;
+        break;
+      }
+    }
+
+    try {
+      final hospitals = await _placesService.fetchNearbyEmergencyServices(
+        latitude: _userLat!,
+        longitude: _userLng!,
+        type: 'hospital',
+        cityHint: _currentCity,
+        isCoastal: isCoastal,
+      );
+
+      final police = await _placesService.fetchNearbyEmergencyServices(
+        latitude: _userLat!,
+        longitude: _userLng!,
+        type: 'police',
+        cityHint: _currentCity,
+        isCoastal: isCoastal,
+      );
+
+      if (mounted) {
+        setState(() {
+          _nearbyHospitals = hospitals;
+          _nearbyPoliceStations = police;
+          _isLoadingEmergency = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error getting emergency services: $e');
+      if (mounted) {
+        setState(() {
+          _isLoadingEmergency = false;
+        });
+      }
+    }
+  }
 
   Future<void> _makeCall(String phoneNumber) async {
     final Uri launchUri = Uri(
@@ -27,7 +158,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
         throw 'Could not launch $launchUri';
       }
     } catch (e) {
-      // Fallback display if dialer is not supported (e.g. on tablet/emulator)
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Calling $phoneNumber (Simulated)')),
@@ -36,13 +166,33 @@ class _SafetyScreenState extends State<SafetyScreen> {
     }
   }
 
+  Future<void> _launchDirections(double lat, double lng) async {
+    final googleMapsUrl = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    if (await canLaunchUrl(googleMapsUrl)) {
+      await launchUrl(googleMapsUrl, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not launch navigation map.')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F9FB),
       appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColors.primary),
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         title: Text(
-          'Lanka Coastal Safety',
-          style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
+          'Pearl Way Safety',
+          style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         actions: [
@@ -55,15 +205,15 @@ class _SafetyScreenState extends State<SafetyScreen> {
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 120), // Avoid nav bar overlay
+        padding: const EdgeInsets.only(bottom: 120),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               
-              // Urgent Alert Banner
+              // Urgent Alert Banner (retained from original style)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -91,7 +241,7 @@ class _SafetyScreenState extends State<SafetyScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Press any button below for immediate help.',
+                            'Tap the Call button for immediate support.',
                             style: AppTypography.labelSm.copyWith(
                               color: AppColors.onErrorContainer.withOpacity(0.8),
                             ),
@@ -108,77 +258,65 @@ class _SafetyScreenState extends State<SafetyScreen> {
               // Emergency Contacts Grid
               Text(
                 'Emergency Contacts',
-                style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
+                style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               
               GridView.count(
-                crossAxisCount: 2,
+                crossAxisCount: 1,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-                childAspectRatio: 1.1,
+                childAspectRatio: 4.8,
+                mainAxisSpacing: 10,
                 children: [
-                  // Tourist Police
-                  _buildEmergencyButton(
+                  _buildEmergencyContactCard(
                     icon: Icons.local_police,
-                    title: 'Tourist Police',
-                    number: '1912',
-                    borderColor: AppColors.primaryContainer.withOpacity(0.2),
-                    iconBgColor: AppColors.primaryFixed,
+                    name: 'Police Emergency',
+                    number: '119',
+                    iconBg: const Color(0xFFE0F2FE),
                     iconColor: AppColors.primary,
                   ),
-                  // Ambulance
-                  _buildEmergencyButton(
-                    icon: Icons.airport_shuttle, // Ambulance icon
-                    title: 'Ambulance',
+                  _buildEmergencyContactCard(
+                    icon: Icons.local_fire_department,
+                    name: 'Fire & Rescue',
+                    number: '110',
+                    iconBg: const Color(0xFFFFEBEE),
+                    iconColor: Colors.red[800]!,
+                  ),
+                  _buildEmergencyContactCard(
+                    icon: Icons.airport_shuttle,
+                    name: 'Suwa Seriya Ambulance',
                     number: '1990',
-                    borderColor: AppColors.error.withOpacity(0.2),
-                    iconBgColor: AppColors.errorContainer,
-                    iconColor: AppColors.error,
+                    iconBg: const Color(0xFFFFF3E0),
+                    iconColor: Colors.orange[800]!,
                   ),
-                  // Coast Guard
-                  _buildEmergencyButton(
+                  _buildEmergencyContactCard(
+                    icon: Icons.support_agent,
+                    name: 'Tourist Police',
+                    number: '1912',
+                    iconBg: const Color(0xFFE8F5E9),
+                    iconColor: Colors.green[800]!,
+                  ),
+                  _buildEmergencyContactCard(
                     icon: Icons.sailing,
-                    title: 'Coast Guard',
-                    number: '011 244 1503',
-                    borderColor: AppColors.secondary.withOpacity(0.2),
-                    iconBgColor: AppColors.secondaryFixed,
-                    iconColor: AppColors.secondary,
+                    name: 'Sri Lanka Coast Guard',
+                    number: '0112212230',
+                    iconBg: const Color(0xFFE0F2F1),
+                    iconColor: Colors.teal[800]!,
                   ),
-                  // Nearby Care
-                  _buildEmergencyButton(
-                    icon: Icons.local_hospital,
-                    title: 'Nearby Care',
-                    number: 'Hospital Map',
-                    borderColor: AppColors.tertiary.withOpacity(0.2),
-                    iconBgColor: AppColors.tertiaryFixed,
-                    iconColor: AppColors.tertiary,
-                    isMapLink: true,
+                  _buildEmergencyContactCard(
+                    icon: Icons.medical_services,
+                    name: 'Health Hotline',
+                    number: '1999',
+                    iconBg: const Color(0xFFF3E5F5),
+                    iconColor: Colors.purple[800]!,
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 28),
-              
-              // Safety Guidelines
-              Text(
-                'Safety Guidelines',
-                style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
-              ),
-              const SizedBox(height: 12),
-              
-              // Guidelines list
-              _buildRipCurrentGuideline(),
-              const SizedBox(height: 16),
-              _buildSunGuideline(),
-              const SizedBox(height: 16),
-              _buildRegulationsGuideline(),
-              
-              const SizedBox(height: 28),
-              
-              // Live Location Status
+
+              // Live Location Status (retained from original design)
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -202,8 +340,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Unawatuna Beach, Galle',
-                            style: AppTypography.headlineMd.copyWith(fontSize: 16),
+                            '$_currentCity Region',
+                            style: AppTypography.headlineMd.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
                           Row(
@@ -238,12 +376,112 @@ class _SafetyScreenState extends State<SafetyScreen> {
                   ],
                 ),
               ),
+
+              const SizedBox(height: 28),
+
+              // Nearby Emergency Services (Hospitals & Police)
+              Text(
+                'Nearby Emergency Services',
+                style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              
+              if (_isLoadingEmergency)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  ),
+                )
+              else ...[
+                // Hospitals Subsection
+                Text(
+                  'Medical Centers & Hospitals',
+                  style: AppTypography.headlineMd.copyWith(fontSize: 15, color: AppColors.secondary, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                if (_nearbyHospitals.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text('No hospitals found nearby.', style: AppTypography.bodyMd.copyWith(color: AppColors.outline)),
+                  )
+                else
+                  Column(
+                    children: _nearbyHospitals.map((hospital) {
+                      return _buildEmergencyServiceCard(hospital, Icons.local_hospital, Colors.red[800]!);
+                    }).toList(),
+                  ),
+
+                const SizedBox(height: 16),
+
+                // Police Subsection
+                Text(
+                  'Police Stations',
+                  style: AppTypography.headlineMd.copyWith(fontSize: 15, color: AppColors.secondary, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                if (_nearbyPoliceStations.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text('No police stations found nearby.', style: AppTypography.bodyMd.copyWith(color: AppColors.outline)),
+                  )
+                else
+                  Column(
+                    children: _nearbyPoliceStations.map((police) {
+                      return _buildEmergencyServiceCard(police, Icons.local_police, AppColors.primary);
+                    }).toList(),
+                  ),
+              ],
+
+              const SizedBox(height: 28),
+              
+              // Beach Safety Tips Section
+              Text(
+                'Beach Safety Tips',
+                style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.outlineVariant.withOpacity(0.3)),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    _buildSafetyTipItem(Icons.pool, 'Swim only in designated areas.'),
+                    _buildSafetyTipItem(Icons.support_agent, 'Follow lifeguard instructions.'),
+                    _buildSafetyTipItem(Icons.flag, 'Observe warning flags.'),
+                    _buildSafetyTipItem(Icons.water_drop, 'Stay hydrated.'),
+                    _buildSafetyTipItem(Icons.wb_sunny, 'Wear sunscreen.'),
+                    _buildSafetyTipItem(Icons.waves, 'Avoid dangerous sea conditions.'),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 28),
+              
+              // Expandable Guidelines (retaining original instructions)
+              Text(
+                'Safety Guidelines',
+                style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              _buildRipCurrentGuideline(),
+              const SizedBox(height: 16),
+              _buildSunGuideline(),
+              const SizedBox(height: 16),
+              _buildRegulationsGuideline(),
             ],
           ),
         ),
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 84), // Avoid bottom navigation overlap
+        padding: const EdgeInsets.only(bottom: 84),
         child: FloatingActionButton(
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -259,64 +497,157 @@ class _SafetyScreenState extends State<SafetyScreen> {
     );
   }
 
-  Widget _buildEmergencyButton({
+  Widget _buildEmergencyContactCard({
     required IconData icon,
-    required String title,
+    required String name,
     required String number,
-    required Color borderColor,
-    required Color iconBgColor,
+    required Color iconBg,
     required Color iconColor,
-    bool isMapLink = false,
   }) {
-    return GestureDetector(
-      onTap: () {
-        if (isMapLink) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Opening nearest hospitals map...')),
-          );
-        } else {
-          _makeCall(number);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.8),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withOpacity(0.02),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.outlineVariant.withOpacity(0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: iconBg,
+              shape: BoxShape.circle,
             ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: iconBgColor,
-                shape: BoxShape.circle,
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  name,
+                  style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  number,
+                  style: AppTypography.labelSm.copyWith(color: AppColors.outline, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => _makeCall(number),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.coral,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: iconColor, size: 26),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              minimumSize: const Size(0, 34),
             ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: AppTypography.headlineMd.copyWith(fontSize: 14, color: AppColors.primary),
-              textAlign: TextAlign.center,
+            child: const Text('Call', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmergencyServiceCard(Map<String, dynamic> service, IconData icon, Color iconColor) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.outlineVariant.withOpacity(0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: iconColor, size: 24),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  service['name'],
+                  style: AppTypography.bodyMd.copyWith(fontWeight: FontWeight.bold, fontSize: 14),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  service['distance'],
+                  style: AppTypography.labelSm.copyWith(color: AppColors.outline, fontSize: 12),
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              number,
-              style: AppTypography.labelSm.copyWith(color: iconColor, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            onPressed: () => _launchDirections(service['latitude'], service['longitude']),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              minimumSize: const Size(0, 34),
             ),
-          ],
-        ),
+            icon: const Icon(Icons.navigation_outlined, size: 12),
+            label: const Text('Directions', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSafetyTipItem(IconData icon, String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: const BoxDecoration(
+              color: AppColors.primaryFixed,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 16),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                text,
+                style: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant, fontSize: 14, height: 1.3),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -331,7 +662,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner Image
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             child: AspectRatio(
@@ -374,8 +704,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
                   style: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant, fontSize: 14),
                 ),
                 const SizedBox(height: 12),
-                
-                // Expandable Details
                 InkWell(
                   onTap: () {
                     setState(() {
@@ -423,7 +751,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner Image
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             child: AspectRatio(
@@ -466,8 +793,6 @@ class _SafetyScreenState extends State<SafetyScreen> {
                   style: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant, fontSize: 14),
                 ),
                 const SizedBox(height: 12),
-                
-                // Expandable Details
                 InkWell(
                   onTap: () {
                     setState(() {

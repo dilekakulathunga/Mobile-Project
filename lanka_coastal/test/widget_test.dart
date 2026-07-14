@@ -12,7 +12,7 @@ import 'package:lanka_coastal/main.dart';
 void main() {
   testWidgets('Splash screen smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const LankaCoastalApp());
+    await tester.pumpWidget(const PearlWayApp());
 
     // Verify that the splash screen title is present.
     expect(find.text('Smart Beach'), findsOneWidget);

@@ -11,6 +11,7 @@ import '../../models/beach.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
 import '../explore/beach_details_screen.dart';
+import '../safety/safety_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -115,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       // 1. Fetch real location name via Nominatim reverse geocoding
       final locationUrl = Uri.parse('https://nominatim.openstreetmap.org/reverse?format=json&lat=$lat&lon=$lng&zoom=14');
-      final locRes = await http.get(locationUrl, headers: {'User-Agent': 'LankaCoastal/1.0'});
+      final locRes = await http.get(locationUrl, headers: {'User-Agent': 'PearlWay/1.0'});
       if (locRes.statusCode == 200) {
         final data = json.decode(locRes.body);
         final addr = data['address'];
@@ -347,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
         title: Text(
-          'Lanka Coastal',
+          'Pearl Way',
           style: AppTypography.headlineMd.copyWith(
             color: AppColors.primary,
             fontWeight: FontWeight.bold,
@@ -589,6 +590,82 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Emergency & Safety Card Button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SafetyScreen(),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(24),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF2F2),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: const Color(0xFFFEE2E2),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: const BoxDecoration(
+                          color: AppColors.error,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.emergency_outlined,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Emergency & Safety',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.red[900],
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'View emergency contacts, safety guidelines, and search nearby medical care.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.red[700],
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: AppColors.error,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

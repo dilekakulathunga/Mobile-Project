@@ -30,18 +30,18 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AppState()),
       ],
-      child: const LankaCoastalApp(),
+      child: const PearlWayApp(),
     ),
   );
 }
 
-class LankaCoastalApp extends StatelessWidget {
-  const LankaCoastalApp({super.key});
+class PearlWayApp extends StatelessWidget {
+  const PearlWayApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Lanka Coastal',
+      title: 'Pearl Way',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       initialRoute: '/',

@@ -93,7 +93,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Lanka Coastal',
+                            'Pearl Way',
                             style: AppTypography.headlineMd.copyWith(
                               color: AppColors.primary,
                               fontSize: 18,

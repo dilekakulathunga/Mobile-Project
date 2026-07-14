@@ -13,6 +13,7 @@ import '../../models/beach.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
 import '../explore/beach_details_screen.dart';
+import '../explore/nearby_restaurants_screen.dart';
 
 class InteractiveMapScreen extends StatefulWidget {
   const InteractiveMapScreen({super.key});
@@ -28,6 +29,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
   String _selectedBeachId = 'beach_mirissa';
   String _activeChip = 'All';
   bool _isDarkMode = false;
+  bool _isCardExpanded = true;
 
   // User Location (Defaults to Galle, Southern Province, Sri Lanka, updated by GPS)
   LatLng _userLocation = const LatLng(6.0535, 80.2210);
@@ -169,6 +171,9 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
   void initState() {
     super.initState();
     _mapController = MapController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _selectNearestBeachInitial();
+    });
     _initLocationService();
   }
 
@@ -180,10 +185,37 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
     super.dispose();
   }
 
+  void _selectNearestBeachInitial() {
+    if (!mounted) return;
+    final appState = Provider.of<AppState>(context, listen: false);
+    if (appState.beaches.isEmpty) return;
+
+    double minDistance = double.infinity;
+    String nearestBeachId = appState.beaches.first.id;
+
+    for (final beach in appState.beaches) {
+      final dist = _calculateDistance(
+        _userLocation.latitude,
+        _userLocation.longitude,
+        beach.latitude,
+        beach.longitude,
+      );
+      if (dist < minDistance) {
+        minDistance = dist;
+        nearestBeachId = beach.id;
+      }
+    }
+
+    setState(() {
+      _selectedBeachId = nearestBeachId;
+    });
+  }
+
   Future<void> _initLocationService() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
+        _selectNearestBeachInitial();
         return;
       }
 
@@ -191,11 +223,13 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
+          _selectNearestBeachInitial();
           return;
         }
       }
       
       if (permission == LocationPermission.deniedForever) {
+        _selectNearestBeachInitial();
         return;
       }
 
@@ -209,6 +243,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
         setState(() {
           _userLocation = LatLng(position.latitude, position.longitude);
         });
+        _selectNearestBeachInitial();
       }
 
       // Stream updates
@@ -226,6 +261,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
       });
     } catch (e) {
       debugPrint('Geolocator error: $e');
+      _selectNearestBeachInitial();
     }
   }
 
@@ -248,6 +284,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
         final firstMatch = matches.first;
         setState(() {
           _selectedBeachId = firstMatch.id;
+          _isCardExpanded = true; // Auto expand card!
         });
         _mapController.animateTo(
           dest: LatLng(firstMatch.latitude, firstMatch.longitude),
@@ -265,7 +302,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
     );
     try {
       final response = await http.get(url, headers: {
-        'User-Agent': 'LankaCoastal/1.0',
+        'User-Agent': 'PearlWay/1.0',
       });
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -384,14 +421,37 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     
-    // Nearest beaches sorted by proximity
-    final List<Beach> nearestBeaches = List.from(appState.beaches);
-    nearestBeaches.sort((a, b) {
-      final distA = _calculateDistance(_userLocation.latitude, _userLocation.longitude, a.latitude, a.longitude);
-      final distB = _calculateDistance(_userLocation.latitude, _userLocation.longitude, b.latitude, b.longitude);
-      return distA.compareTo(distB);
-    });
+    // Redirect Handler for Map navigation & directions from other screens
+    if (appState.mapSelectedBeachId != null) {
+      final targetBeachId = appState.mapSelectedBeachId!;
+      final triggerDirections = appState.triggerDirectionsOnMap;
+      
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final beach = appState.beaches.firstWhere(
+          (b) => b.id == targetBeachId,
+          orElse: () => appState.beaches.first,
+        );
+        
+        setState(() {
+          _selectedBeachId = targetBeachId;
+          _isCardExpanded = true; // Auto expand details card
+        });
+        
+        _mapController.animateTo(
+          dest: LatLng(beach.latitude, beach.longitude),
+          zoom: 13.0,
+        );
 
+        if (triggerDirections) {
+          _showDirections(beach);
+        }
+        
+        // Reset the redirect flags in AppState
+        appState.mapSelectedBeachId = null;
+        appState.triggerDirectionsOnMap = false;
+      });
+    }
+    
     // 1. Filtering Logic
     List<Beach> filteredBeaches = List.from(appState.beaches);
     
@@ -438,6 +498,14 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
     } else if (_activeChip == 'Popular') {
       filteredBeaches = filteredBeaches.where((b) => b.rating >= 4.8 || b.suitabilityScore >= 92).toList();
     }
+
+    // Nearest beaches sorted by proximity and filtered by active category/search
+    final List<Beach> filteredNearestBeaches = List.from(filteredBeaches);
+    filteredNearestBeaches.sort((a, b) {
+      final distA = _calculateDistance(_userLocation.latitude, _userLocation.longitude, a.latitude, a.longitude);
+      final distB = _calculateDistance(_userLocation.latitude, _userLocation.longitude, b.latitude, b.longitude);
+      return distA.compareTo(distB);
+    });
 
     final selectedBeach = appState.beaches.firstWhere(
       (b) => b.id == _selectedBeachId,
@@ -497,7 +565,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
                     // Styled Tile Layer
                     TileLayer(
                       urlTemplate: tileUrl,
-                      userAgentPackageName: 'com.lankacoastal.lanka_coastal',
+                      userAgentPackageName: 'com.pearlway.app',
                     ),
                     
                     // Beach highlight polygons (Sandy beige/golden highlights)
@@ -580,6 +648,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
                                 setState(() {
                                   _selectedBeachId = beach.id;
                                   _routePoints = []; // Reset directions on selecting another beach
+                                  _isCardExpanded = true; // Auto expand card!
                                 });
                                 // Smoothly pan map center to selected marker
                                 _mapController.animateTo(
@@ -767,13 +836,15 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
                   bottom: 12,
                   left: 16,
                   right: 16,
-                  child: _buildSelectedBeachCard(selectedBeach, isFav, selectedBeachDist, appState),
+                  child: _isCardExpanded
+                      ? _buildSelectedBeachCard(selectedBeach, isFav, selectedBeachDist, appState)
+                      : _buildMinimizedBeachCard(selectedBeach, selectedBeachDist),
                 ),
               ],
             ),
           ),
-          // Nearest beaches panel below map
-          _buildNearestBeachesPanel(nearestBeaches, appState),
+          // Nearest beaches panel below map (respects selected category filter)
+          _buildNearestBeachesPanel(filteredNearestBeaches, appState),
         ],
       ),
     );
@@ -869,19 +940,42 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
                             ),
                           ),
                         ),
-                        // Favorite Toggle
-                        GestureDetector(
-                          onTap: () {
-                            appState.toggleFavorite(beach.id);
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Icon(
-                              isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav ? AppColors.coral : AppColors.outline,
-                              size: 22,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Collapse Arrow Button
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _isCardExpanded = false;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withOpacity(0.08),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: AppColors.primary,
+                                  size: 18,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 10),
+                            // Favorite Toggle
+                            GestureDetector(
+                              onTap: () {
+                                appState.toggleFavorite(beach.id);
+                              },
+                              child: Icon(
+                                isFav ? Icons.favorite : Icons.favorite_border,
+                                color: isFav ? AppColors.coral : AppColors.outline,
+                                size: 22,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -1008,7 +1102,104 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => NearbyRestaurantsScreen(initialBeach: beach),
+                ),
+              );
+            },
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.secondary,
+              side: const BorderSide(color: AppColors.secondary, width: 1.5),
+              minimumSize: const Size(double.infinity, 42),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: const Icon(Icons.restaurant, size: 16),
+            label: const Text(
+              'Nearby Restaurants',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMinimizedBeachCard(Beach beach, double dist) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _isCardExpanded = true;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.98),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.12),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+          border: Border.all(color: AppColors.outlineVariant.withOpacity(0.3)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.beach_access,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      beach.name,
+                      style: AppTypography.headlineMd.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${dist.toStringAsFixed(1)} km away • ${beach.weatherTemp}',
+                      style: AppTypography.labelSm.copyWith(
+                        color: AppColors.outline,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.08),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.keyboard_arrow_up,
+                color: AppColors.primary,
+                size: 20,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1052,9 +1243,19 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 95,
-            child: ListView.builder(
+          beaches.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+                  child: Center(
+                    child: Text(
+                      'No beaches found for this category.',
+                      style: AppTypography.bodyMd.copyWith(color: AppColors.outline, fontSize: 13),
+                    ),
+                  ),
+                )
+              : SizedBox(
+                  height: 95,
+                  child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: min(beaches.length, 5), // Show top 5 nearest beaches
@@ -1073,6 +1274,7 @@ class _InteractiveMapScreenState extends State<InteractiveMapScreen> {
                     setState(() {
                       _selectedBeachId = beach.id;
                       _routePoints = []; // Reset route
+                      _isCardExpanded = true; // Auto expand card!
                     });
                     _mapController.animateTo(
                       dest: LatLng(beach.latitude, beach.longitude),

@@ -28,7 +28,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Lanka Coastal Planner',
+          'Pearl Way Planner',
           style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
         ),
         centerTitle: true,

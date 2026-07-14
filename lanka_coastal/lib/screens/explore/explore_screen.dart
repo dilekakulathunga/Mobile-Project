@@ -66,7 +66,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Lanka Coastal',
+          'Pearl Way',
           style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
         ),
         centerTitle: true,
@@ -131,7 +131,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const NearbyRestaurantsScreen(),
+                        builder: (context) => NearbyRestaurantsScreen(),
                       ),
                     );
                   },

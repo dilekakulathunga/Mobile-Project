@@ -5,6 +5,7 @@ import '../../models/beach.dart';
 import '../../theme/colors.dart';
 import '../../theme/typography.dart';
 import 'nearby_restaurants_screen.dart';
+import '../safety/safety_screen.dart';
 
 class BeachDetailsScreen extends StatefulWidget {
   final Beach beach;
@@ -464,9 +465,11 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
         // Directions Button
         ElevatedButton.icon(
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Calculating route to ${widget.beach.name}...')),
-            );
+            final appState = Provider.of<AppState>(context, listen: false);
+            appState.mapSelectedBeachId = widget.beach.id;
+            appState.triggerDirectionsOnMap = true;
+            appState.activeTabIndex = 2; // Switch to Map tab
+            Navigator.of(context).popUntil((route) => route.isFirst);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF29B6F6), // Light blue
@@ -487,7 +490,7 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const NearbyRestaurantsScreen(),
+                builder: (context) => NearbyRestaurantsScreen(initialBeach: widget.beach),
               ),
             );
           },
@@ -500,6 +503,32 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
           ),
           icon: const Icon(Icons.restaurant, color: AppColors.secondary),
           label: const Text('Nearby Restaurants'),
+        ),
+        
+        const SizedBox(height: 12),
+        
+        // Emergency & Safety Button
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SafetyScreen(),
+              ),
+            );
+          },
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 50),
+            side: const BorderSide(color: AppColors.errorContainer, width: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          icon: const Icon(Icons.emergency_outlined, color: AppColors.error),
+          label: const Text(
+            'Emergency & Safety',
+            style: TextStyle(color: AppColors.error),
+          ),
         ),
       ],
     );

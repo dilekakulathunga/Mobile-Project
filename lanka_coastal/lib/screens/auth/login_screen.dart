@@ -135,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 20),
                   // Branding Header
                   Text(
-                    'Lanka Coastal',
+                    'Pearl Way',
                     style: AppTypography.display.copyWith(
                       color: Colors.white,
                       fontSize: 38,
@@ -426,7 +426,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 decoration: const InputDecoration(
-                                  hintText: 'hello@lankacoastal.com',
+                                  hintText: 'hello@pearlway.com',
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {

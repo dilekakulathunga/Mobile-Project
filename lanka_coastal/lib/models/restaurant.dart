@@ -12,6 +12,15 @@ class Restaurant {
   final double latitude;
   final double longitude;
 
+  // New Fields for Google Places Integration
+  final int userRatingsTotal;
+  final String address;
+  final String? phoneNumber;
+  final String? website;
+  final List<String> openingHours;
+  final List<String> galleryPhotos;
+  final String? travelTime;
+
   Restaurant({
     required this.id,
     required this.name,
@@ -25,6 +34,13 @@ class Restaurant {
     required this.imageUrl,
     required this.latitude,
     required this.longitude,
+    this.userRatingsTotal = 0,
+    this.address = '',
+    this.phoneNumber,
+    this.website,
+    this.openingHours = const [],
+    this.galleryPhotos = const [],
+    this.travelTime,
   });
 
   Map<String, dynamic> toMap() {
@@ -41,6 +57,13 @@ class Restaurant {
       'imageUrl': imageUrl,
       'latitude': latitude,
       'longitude': longitude,
+      'userRatingsTotal': userRatingsTotal,
+      'address': address,
+      'phoneNumber': phoneNumber,
+      'website': website,
+      'openingHours': openingHours,
+      'galleryPhotos': galleryPhotos,
+      'travelTime': travelTime,
     };
   }
 
@@ -58,6 +81,13 @@ class Restaurant {
       imageUrl: map['imageUrl'] ?? '',
       latitude: (map['latitude'] as num?)?.toDouble() ?? 0.0,
       longitude: (map['longitude'] as num?)?.toDouble() ?? 0.0,
+      userRatingsTotal: map['userRatingsTotal'] as int? ?? 0,
+      address: map['address'] ?? '',
+      phoneNumber: map['phoneNumber'],
+      website: map['website'],
+      openingHours: List<String>.from(map['openingHours'] ?? []),
+      galleryPhotos: List<String>.from(map['galleryPhotos'] ?? []),
+      travelTime: map['travelTime'],
     );
   }
 }

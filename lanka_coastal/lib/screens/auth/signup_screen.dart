@@ -63,7 +63,7 @@ class _SignupScreenState extends State<SignupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Account created successfully! Welcome to Lanka Coastal.'),
+            content: Text('Account created successfully! Welcome to Pearl Way.'),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 3),
           ),
@@ -140,7 +140,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   const SizedBox(height: 10),
                   // Branding Header
                   Text(
-                    'Lanka Coastal',
+                    'Pearl Way',
                     style: AppTypography.display.copyWith(
                       color: Colors.white,
                       fontSize: 34,

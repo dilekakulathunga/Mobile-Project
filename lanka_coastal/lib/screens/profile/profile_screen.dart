@@ -23,7 +23,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Lanka Coastal',
+          'Pearl Way',
           style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
         ),
         centerTitle: true,

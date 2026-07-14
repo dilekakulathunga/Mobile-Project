@@ -1,5 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../providers/app_state.dart';
 import '../../models/beach.dart';
 import '../../theme/colors.dart';
@@ -16,10 +21,322 @@ class BeachDetailsScreen extends StatefulWidget {
 }
 
 class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
+  final List<String> _aiMessages = [];
+  int _currentMessageIndex = 0;
+  bool _isLoadingAi = true;
+  Timer? _messageTimer;
+
+  String _realTimeTemp = "";
+  String _weatherDescription = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _generateAiMessages();
+    _fetchRealTimeWeather();
+  }
+
+  @override
+  void dispose() {
+    _messageTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _fetchRealTimeWeather() async {
+    try {
+      final url = Uri.parse(
+        'https://api.open-meteo.com/v1/forecast?latitude=${widget.beach.latitude}&longitude=${widget.beach.longitude}&current=temperature_2m,weather_code'
+      );
+      final response = await http.get(url);
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        final temp = data['current']['temperature_2m'];
+        final weatherCode = data['current']['weather_code'];
+        
+        if (mounted) {
+          setState(() {
+            _realTimeTemp = '${temp.round()}°C';
+            _weatherDescription = _getWeatherDescriptionFromCode(weatherCode);
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching real-time weather: $e');
+    }
+  }
+
+  String _getWeatherDescriptionFromCode(int code) {
+    if (code == 0) return 'Sunny';
+    if (code >= 1 && code <= 3) return 'Partly Cloudy';
+    if (code >= 45 && code <= 48) return 'Foggy';
+    if (code >= 51 && code <= 55) return 'Drizzle';
+    if (code >= 61 && code <= 65) return 'Rainy';
+    if (code >= 80 && code <= 82) return 'Rain Showers';
+    if (code >= 95 && code <= 99) return 'Thunderstorm';
+    return 'Clear';
+  }
+
+  double _calculateDistance(double startLat, double startLng, double endLat, double endLng) {
+    const double r = 6371.0; // Earth radius in km
+    final double dLat = _degToRad(endLat - startLat);
+    final double dLng = _degToRad(endLng - startLng);
+    final double a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_degToRad(startLat)) * cos(_degToRad(endLat)) * sin(dLng / 2) * sin(dLng / 2);
+    final double c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return r * c;
+  }
+
+  double _degToRad(double deg) {
+    return deg * (pi / 180.0);
+  }
+
+  Future<void> _generateAiMessages() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoadingAi = true;
+      _aiMessages.clear();
+      _currentMessageIndex = 0;
+    });
+    
+    try {
+      // 1. Get current time & construct time message
+      final now = DateTime.now();
+      final currentHour = now.hour;
+      final currentMinute = now.minute;
+      final isNightTime = (currentHour > 18 || (currentHour == 18 && currentMinute >= 30)) || (currentHour < 6);
+      
+      String timeMessage = "";
+      if (isNightTime) {
+        timeMessage = "Harmful waves are active from 6:30 PM till morning...";
+      } else {
+        timeMessage = "This time is very suitable to visit ${widget.beach.name}!";
+      }
+
+      // 2. Weather & Safety Message
+      final String weatherTemp = widget.beach.weatherTemp;
+      final String safetySuitability = widget.beach.safetySuitability;
+      final String? tideAlert = widget.beach.tideAlert;
+      final bool hasBadWeather = safetySuitability.toLowerCase().contains('rough') || 
+                                 safetySuitability.toLowerCase().contains('danger') ||
+                                 (tideAlert != null && tideAlert.toLowerCase().contains('high'));
+      
+      String weatherSafetyMessage = "";
+      if (hasBadWeather) {
+        weatherSafetyMessage = "Caution: Active rough conditions ($weatherTemp) detected at ${widget.beach.name}. Swimming and marine activities are not recommended.";
+      } else {
+        weatherSafetyMessage = "The weather is very pleasant ($weatherTemp). Ideal for swimming and coastal fun!";
+      }
+
+      // 3. User coordinates, Distance & Travel time
+      double? userLat;
+      double? userLng;
+      try {
+        final permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          final position = await Geolocator.getCurrentPosition(
+            desiredAccuracy: LocationAccuracy.medium,
+            timeLimit: const Duration(seconds: 3),
+          );
+          userLat = position.latitude;
+          userLng = position.longitude;
+        }
+      } catch (e) {
+        debugPrint('Geolocator error in AI: $e');
+      }
+
+      String distanceMessage = "";
+      if (userLat != null && userLng != null) {
+        final double beachLat = widget.beach.latitude;
+        final double beachLng = widget.beach.longitude;
+        final double distanceKm = _calculateDistance(userLat, userLng, beachLat, beachLng);
+        
+        final double travelHours = distanceKm / 45.0; // Coastal travel speed
+        if (travelHours < 0.1) {
+          distanceMessage = "You are extremely close to this beach (under 5 minutes away).";
+        } else if (travelHours < 1.0) {
+          final minutes = (travelHours * 60).round();
+          distanceMessage = "You will get about $minutes minutes to travel to this beach (${distanceKm.toStringAsFixed(1)} km away).";
+        } else {
+          final hours = travelHours.floor();
+          final minutes = ((travelHours - hours) * 60).round();
+          distanceMessage = "You will get about $hours hours and $minutes minutes to travel to this beach (${distanceKm.toStringAsFixed(1)} km away).";
+        }
+      }
+
+      // Populate array of dynamic messages
+      _aiMessages.add(timeMessage);
+      _aiMessages.add(weatherSafetyMessage);
+      if (distanceMessage.isNotEmpty) {
+        _aiMessages.add(distanceMessage);
+      }
+
+      if (mounted) {
+        setState(() {
+          _isLoadingAi = false;
+        });
+        _startRotationTimer();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _aiMessages.clear();
+          _aiMessages.addAll(["Unable to analyze beach conditions.", "Please check local weather guides."]);
+          _isLoadingAi = false;
+        });
+        _startRotationTimer();
+      }
+    }
+  }
+
+  void _startRotationTimer() {
+    _messageTimer?.cancel();
+    if (_aiMessages.length > 1) {
+      _messageTimer = Timer.periodic(const Duration(seconds: 6), (timer) {
+        if (mounted) {
+          setState(() {
+            _currentMessageIndex = (_currentMessageIndex + 1) % _aiMessages.length;
+          });
+        }
+      });
+    }
+  }
+
+  void _nextMessage() {
+    if (_aiMessages.isNotEmpty) {
+      setState(() {
+        _currentMessageIndex = (_currentMessageIndex + 1) % _aiMessages.length;
+      });
+      // Reset the rotation timer on manual click to give user reading time
+      _startRotationTimer();
+    }
+  }
+
+  Widget _buildAiAssistantOverlay() {
+    final String currentText = _isLoadingAi 
+        ? "Analyzing beach conditions..." 
+        : (_aiMessages.isNotEmpty ? _aiMessages[_currentMessageIndex] : "Welcome to ${widget.beach.name}!");
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Speech Bubble (Tappable to manually skip)
+          Expanded(
+            child: GestureDetector(
+              onTap: _nextMessage,
+              child: Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFCBD5E1), // Greyish speech bubble
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(4), // Point toward the avatar
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  transitionBuilder: (Widget child, Animation<double> animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0.0, 0.15),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: _isLoadingAi
+                      ? const Row(
+                          key: ValueKey('loading'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Analyzing...',
+                              style: TextStyle(
+                                color: Colors.black87,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          currentText,
+                          key: ValueKey(currentText),
+                          style: const TextStyle(
+                            color: Colors.black87,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+          
+          // Cute Assistant Face Avatar (Tappable to manually skip)
+          GestureDetector(
+            onTap: _nextMessage,
+            child: Container(
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: CustomPaint(
+                painter: CuteBotPainter(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final isFav = appState.isFavorite(widget.beach.id);
+
+    final String provinceLower = widget.beach.province.toLowerCase();
+    final String districtLower = widget.beach.district.toLowerCase();
+    final bool isSunriseIdeal = provinceLower.contains('east') || 
+                                districtLower.contains('trincomalee') || 
+                                districtLower.contains('ampara') || 
+                                districtLower.contains('batticaloa');
 
     return Scaffold(
       appBar: AppBar(
@@ -55,6 +372,14 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey[200]),
                   ),
+                ),
+                
+                // AI Assistant overlay
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  right: 12,
+                  child: _buildAiAssistantOverlay(),
                 ),
                 
                 // Bottom content card overlap
@@ -176,29 +501,38 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
                   // Weather & Stats row
                   Row(
                     children: [
-                      // Weather Card
+                      // Weather Card (Actual real-time temperature)
                       Expanded(
                         child: _buildStatCard(
-                          icon: Icons.sunny,
-                          label: 'Weather',
-                          value: widget.beach.weatherTemp,
+                          icon: _weatherDescription.contains('Cloudy') 
+                              ? Icons.cloud_outlined 
+                              : (_weatherDescription.contains('Rain') || _weatherDescription.contains('Thunder') 
+                                  ? Icons.water_drop_outlined 
+                                  : Icons.sunny),
+                          label: _weatherDescription.isNotEmpty ? _weatherDescription : 'Weather',
+                          value: _realTimeTemp.isNotEmpty ? _realTimeTemp : widget.beach.weatherTemp,
                           bgColor: const Color(0xFFE3F2FD),
                           iconColor: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 12),
-                      // Sunrise Card
+                      // Sunrise/Sunset Suitability Card
                       Expanded(
                         child: _buildStatCard(
-                          icon: Icons.wb_sunny_outlined,
-                          label: 'Sunrise',
-                          value: widget.beach.sunriseTime,
-                          bgColor: const Color(0xFFFFF8E1),
-                          iconColor: Colors.amber,
+                          icon: isSunriseIdeal ? Icons.wb_twilight : Icons.wb_sunny,
+                          label: isSunriseIdeal ? 'Best View: Sunrise' : 'Best View: Sunset',
+                          value: 'Recommended',
+                          bgColor: isSunriseIdeal ? const Color(0xFFFFF3E0) : const Color(0xFFFBE9E7),
+                          iconColor: isSunriseIdeal ? Colors.orange : Colors.deepOrange,
                         ),
                       ),
                     ],
                   ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Day & Night Sunset/Sunrise Custom Timeline Animation Widget
+                  _buildDayNightTimeline(),
                   
                   const SizedBox(height: 12),
                   
@@ -282,6 +616,212 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  int _parseTimeToMinutes(String timeStr, int defaultMinutes) {
+    try {
+      final parts = timeStr.trim().split(' ');
+      if (parts.length != 2) return defaultMinutes;
+      final isPm = parts[1].toUpperCase() == 'PM';
+      final hms = parts[0].split(':');
+      int hour = int.parse(hms[0]);
+      int minute = int.parse(hms[1]);
+      if (isPm && hour != 12) hour += 12;
+      if (!isPm && hour == 12) hour = 0;
+      return hour * 60 + minute;
+    } catch (e) {
+      return defaultMinutes;
+    }
+  }
+
+  Widget _buildDayNightTimeline() {
+    final now = DateTime.now();
+    final currentMinutes = now.hour * 60 + now.minute;
+
+    final String sunriseStr = widget.beach.sunriseTime; // e.g. "06:15 AM"
+    final String sunsetStr = "06:31 PM"; // standard Sri Lankan sunset
+
+    final int sunriseMins = _parseTimeToMinutes(sunriseStr, 360);
+    final int sunsetMins = _parseTimeToMinutes(sunsetStr, 1111);
+
+    final bool isNightTime = (currentMinutes >= sunsetMins) || (currentMinutes < sunriseMins);
+
+    double percentage = 0.0;
+    if (!isNightTime) {
+      // Daytime: from Sunrise to Sunset
+      final totalDayMins = sunsetMins - sunriseMins;
+      final elapsedMins = currentMinutes - sunriseMins;
+      percentage = (elapsedMins / totalDayMins).clamp(0.0, 1.0);
+    } else {
+      // Nighttime: from Sunset to Sunrise next day
+      final totalNightMins = (24 * 60 - sunsetMins) + sunriseMins;
+      int elapsedMins = 0;
+      if (currentMinutes >= sunsetMins) {
+        elapsedMins = currentMinutes - sunsetMins;
+      } else {
+        elapsedMins = (24 * 60 - sunsetMins) + currentMinutes;
+      }
+      percentage = (elapsedMins / totalNightMins).clamp(0.0, 1.0);
+    }
+
+    final String leftLabel = isNightTime ? 'Sunset' : 'Sunrise';
+    final String leftTime = isNightTime ? sunsetStr : sunriseStr;
+    final IconData leftIcon = isNightTime ? Icons.wb_twilight_outlined : Icons.wb_sunny_outlined;
+    final Color leftColor = isNightTime ? Colors.orangeAccent : Colors.amberAccent;
+    final IconData leftArrow = isNightTime ? Icons.arrow_downward : Icons.arrow_upward;
+    final Color leftArrowColor = isNightTime ? Colors.redAccent : Colors.greenAccent;
+
+    final String rightLabel = isNightTime ? 'Sunrise' : 'Sunset';
+    final String rightTime = isNightTime ? sunriseStr : sunsetStr;
+    final IconData rightIcon = isNightTime ? Icons.wb_sunny_outlined : Icons.wb_twilight_outlined;
+    final Color rightColor = isNightTime ? Colors.amberAccent : Colors.orangeAccent;
+    final IconData rightArrow = isNightTime ? Icons.arrow_upward : Icons.arrow_downward;
+    final Color rightArrowColor = isNightTime ? Colors.greenAccent : Colors.redAccent;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Sunset Info (Left)
+              Column(
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(leftIcon, color: leftColor, size: 24),
+                      const SizedBox(width: 4),
+                      Icon(leftArrow, color: leftArrowColor, size: 14),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    leftLabel,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    leftTime,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              
+              // Sunrise Info (Right)
+              Column(
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(rightIcon, color: rightColor, size: 24),
+                      const SizedBox(width: 4),
+                      Icon(rightArrow, color: rightArrowColor, size: 14),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    rightLabel,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    rightTime,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 20),
+          
+          // Track Slider
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final double trackWidth = constraints.maxWidth - 36;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // Horizontal track line
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14, left: 18, right: 18),
+                    child: Container(
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  // Moving sun or moon icon
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 1200),
+                    curve: Curves.easeOutBack,
+                    left: 18 + (percentage * trackWidth) - 18, // Center the icon
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: isNightTime ? Colors.indigo[900] : Colors.amber[100],
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: (isNightTime ? Colors.indigo : Colors.amber).withOpacity(0.5),
+                            blurRadius: 10,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        isNightTime ? Icons.nightlight_round : Icons.wb_sunny_rounded,
+                        color: isNightTime ? Colors.amberAccent : Colors.orange,
+                        size: 26,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }
@@ -611,4 +1151,113 @@ class _BeachDetailsScreenState extends State<BeachDetailsScreen> {
       ),
     );
   }
+}
+
+class CuteBotPainter extends CustomPainter {
+  final Color primaryGreen;
+  final Color strokeColor;
+
+  CuteBotPainter({
+    this.primaryGreen = const Color(0xFF84CC16), // Pistachio/Lime Green from mockup
+    this.strokeColor = const Color(0xFF1E293B),  // Dark outline stroke
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+
+    // Paints
+    final fillGreen = Paint()
+      ..color = primaryGreen
+      ..style = PaintingStyle.fill;
+
+    final fillWhite = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final fillBlack = Paint()
+      ..color = strokeColor
+      ..style = PaintingStyle.fill;
+
+    final strokePaint = Paint()
+      ..color = strokeColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.05
+      ..strokeCap = StrokeCap.round;
+
+    final greenStrokePaint = Paint()
+      ..color = primaryGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.04
+      ..strokeCap = StrokeCap.round;
+
+    // 1. Draw Ears
+    // Left ear
+    final leftEarRect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.03, h * 0.44, w * 0.16, h * 0.70),
+      Radius.circular(w * 0.05),
+    );
+    canvas.drawRRect(leftEarRect, fillGreen);
+    canvas.drawRRect(leftEarRect, strokePaint);
+
+    // Right ear
+    final rightEarRect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.84, h * 0.44, w * 0.97, h * 0.70),
+      Radius.circular(w * 0.05),
+    );
+    canvas.drawRRect(rightEarRect, fillGreen);
+    canvas.drawRRect(rightEarRect, strokePaint);
+
+    // 2. Draw Antenna
+    // Antenna stick
+    canvas.drawLine(Offset(w * 0.5, h * 0.28), Offset(w * 0.5, h * 0.16), strokePaint);
+    // Antenna light (circle)
+    canvas.drawCircle(Offset(w * 0.5, h * 0.12), w * 0.08, fillGreen);
+    canvas.drawCircle(Offset(w * 0.5, h * 0.12), w * 0.08, strokePaint);
+
+    // 3. Draw Outer Head
+    final headRect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.14, h * 0.26, w * 0.86, h * 0.88),
+      Radius.circular(w * 0.22),
+    );
+    canvas.drawRRect(headRect, fillWhite);
+    canvas.drawRRect(headRect, strokePaint);
+
+    // 4. Draw Green Gloss highlight on top right of the white head
+    final glossPath = Path()
+      ..addArc(
+        Rect.fromLTRB(w * 0.25, h * 0.32, w * 0.80, h * 0.75),
+        -0.7, // start angle
+        0.8,  // sweep angle
+      );
+    canvas.drawPath(glossPath, greenStrokePaint);
+
+    // 5. Draw Visor (Black rounded container)
+    final visorRect = RRect.fromRectAndRadius(
+      Rect.fromLTRB(w * 0.24, h * 0.44, w * 0.76, h * 0.74),
+      Radius.circular(w * 0.15),
+    );
+    canvas.drawRRect(visorRect, fillBlack);
+
+    // 6. Draw Eyes (inside Visor)
+    canvas.drawCircle(Offset(w * 0.39, h * 0.58), w * 0.045, fillGreen);
+    canvas.drawCircle(Offset(w * 0.61, h * 0.58), w * 0.045, fillGreen);
+
+    // 7. Draw Smiling mouth
+    final mouthPath = Path()
+      ..addArc(
+        Rect.fromCenter(
+          center: Offset(w * 0.5, h * 0.58),
+          width: w * 0.11,
+          height: h * 0.10,
+        ),
+        0.1, // start angle
+        2.9, // sweep angle (downwards curve)
+      );
+    canvas.drawPath(mouthPath, greenStrokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

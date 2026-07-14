@@ -1234,7 +1234,7 @@ final List<Beach> _defaultBeaches = [
       weatherTemp: '30°C',
       sunriseTime: '06:00 AM',
       bestTime: 'May to September',
-      imageUrl: 'https://images.unsplash.com/photo-1534067783-85717b90044b?auto=format&fit=crop&w=800&q=80',
+      imageUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=800&q=80',
       latitude: 6.8415,
       longitude: 81.8322,
       surfingSuitability: 'Available',

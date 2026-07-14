@@ -21,7 +21,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String _selectedExperience = 'Surfing';
+  String _selectedExperience = '';
   final TextEditingController _searchController = TextEditingController();
 
   final List<String> _experiences = [
@@ -328,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
     
     // Filter beaches based on selected experience and search query
     List<Beach> filteredBeaches = appState.beaches.where((beach) {
-      final matchesExperience = beach.tags.any(
+      final matchesExperience = _selectedExperience.isEmpty || beach.tags.any(
         (tag) => tag.toLowerCase() == _selectedExperience.toLowerCase()
       );
       final matchesSearch = beach.name.toLowerCase().contains(
@@ -487,11 +487,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       selected: isSelected,
                       onSelected: (selected) {
-                        if (selected) {
-                          setState(() {
-                            _selectedExperience = exp;
-                          });
-                        }
+                        setState(() {
+                          _selectedExperience = selected ? exp : '';
+                        });
                       },
                     ),
                   );

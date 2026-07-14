@@ -1,5 +1,8 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../providers/app_state.dart';
 import '../../models/beach.dart';
 import '../../theme/colors.dart';
@@ -15,15 +18,58 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  String _selectedFilter = 'Nearby';
+  String _selectedFilter = '';
   final TextEditingController _searchController = TextEditingController();
+  LatLng? _userLocation;
 
   final List<String> _filters = ['Nearby', 'Best Weather', 'Surfing'];
+
+  @override
+  void initState() {
+    super.initState();
+    _initLocation();
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _initLocation() async {
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 4),
+        );
+        if (mounted) {
+          setState(() {
+            _userLocation = LatLng(position.latitude, position.longitude);
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Error getting location in ExploreScreen: $e');
+    }
+  }
+
+  double _calculateDistance(double startLat, double startLng, double endLat, double endLng) {
+    const double r = 6371.0; // Earth radius in km
+    final double dLat = _degToRad(endLat - startLat);
+    final double dLng = _degToRad(endLng - startLng);
+    final double a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_degToRad(startLat)) * cos(_degToRad(endLat)) * sin(dLng / 2) * sin(dLng / 2);
+    final double c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    return r * c;
+  }
+
+  double _degToRad(double deg) {
+    return deg * (pi / 180.0);
   }
 
   @override
@@ -48,12 +94,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
     // Sort based on filter
     if (_selectedFilter == 'Nearby') {
-      // Sort by distance (parse "12km away" -> 12.0)
-      filteredBeaches.sort((a, b) {
-        final distA = double.tryParse(a.distance.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 999.0;
-        final distB = double.tryParse(b.distance.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 999.0;
-        return distA.compareTo(distB);
-      });
+      if (_userLocation != null) {
+        filteredBeaches.sort((a, b) {
+          final distA = _calculateDistance(_userLocation!.latitude, _userLocation!.longitude, a.latitude, a.longitude);
+          final distB = _calculateDistance(_userLocation!.latitude, _userLocation!.longitude, b.latitude, b.longitude);
+          return distA.compareTo(distB);
+        });
+      } else {
+        // Sort by static distance (parse "12km away" -> 12.0)
+        filteredBeaches.sort((a, b) {
+          final distA = double.tryParse(a.distance.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 999.0;
+          final distB = double.tryParse(b.distance.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 999.0;
+          return distA.compareTo(distB);
+        });
+      }
     } else if (_selectedFilter == 'Best Weather') {
       // Sort by temperature desc
       filteredBeaches.sort((a, b) {
@@ -168,11 +222,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     label: Text(filter),
                     selected: isSelected,
                     onSelected: (selected) {
-                      if (selected) {
-                        setState(() {
-                          _selectedFilter = filter;
-                        });
-                      }
+                      setState(() {
+                        _selectedFilter = selected ? filter : '';
+                      });
                     },
                   ),
                 );
@@ -309,7 +361,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     const Icon(Icons.location_on_outlined, size: 14, color: AppColors.outline),
                     const SizedBox(width: 4),
                     Text(
-                      '${beach.province} • ${beach.distance}',
+                      () {
+                        String distanceStr = beach.distance;
+                        if (_userLocation != null) {
+                          final double distanceKm = _calculateDistance(
+                            _userLocation!.latitude,
+                            _userLocation!.longitude,
+                            beach.latitude,
+                            beach.longitude,
+                          );
+                          distanceStr = "${distanceKm.toStringAsFixed(1)}km away";
+                        }
+                        return '${beach.province} • $distanceStr';
+                      }(),
                       style: AppTypography.labelSm.copyWith(color: AppColors.outline),
                     ),
                   ],

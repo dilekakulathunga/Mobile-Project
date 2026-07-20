@@ -347,12 +347,10 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.maybePop(context);
           },
         ),
-        title: Text(
-          'Pearl Way',
-          style: AppTypography.headlineMd.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Image.asset(
+          'assets/images/logo_brand.png',
+          height: 48,
+          fit: BoxFit.contain,
         ),
         centerTitle: true,
         actions: [

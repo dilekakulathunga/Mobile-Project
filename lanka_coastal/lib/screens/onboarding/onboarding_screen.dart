@@ -75,31 +75,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Brand Logo/Name
-                      Row(
-                        children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.waves,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Pearl Way',
-                            style: AppTypography.headlineMd.copyWith(
-                              color: AppColors.primary,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ],
+                      // Logo & App Name
+                      Image.asset(
+                        'assets/images/logo_brand.png',
+                        height: 36,
+                        fit: BoxFit.contain,
                       ),
                       
                       // Skip Button

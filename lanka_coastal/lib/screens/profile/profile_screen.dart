@@ -22,9 +22,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Pearl Way',
-          style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
+        title: Image.asset(
+          'assets/images/logo_brand.png',
+          height: 48,
+          fit: BoxFit.contain,
         ),
         centerTitle: true,
         actions: [

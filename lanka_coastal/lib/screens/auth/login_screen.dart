@@ -105,24 +105,16 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background Sunset image
-          Image.network(
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuBw7B_Jj1F0E9tPgBgAv_6GBLfW8YTCCcM4_2zNmkE-70WGnsSCzK_K70GRtjTKtZ219S106EUN19cN08loIZsthNSmlLPYApLa1NirzpWuz9D9ZO_JddXpKJtI-1WPhZGu7cA-jMmjTDhilx8ZlpAR_7zzGpU7ozR7398ONK49rrxzyei6Dawym7vzKqX2gbZGW0IsfavIAs_LTkbyXRX-pudD3ugWNFsYQe4Ks0zt9NtjRzbvo9IhzUmS4kZqTN5WG_a_22ppqvQ',
+          // Background Beach image
+          Image.asset(
+            'assets/images/login_bg.jpg',
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Container(color: AppColors.primary),
           ),
           
-          // Dark/orange gradient overlay
+          // Soft ambient overlay to ensure text readability
           Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x33005D90), // 20% Ocean Blue
-                  Color(0x99000000), // 60% Black
-                ],
-              ),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
             ),
           ),
           
@@ -134,25 +126,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   const SizedBox(height: 20),
                   // Branding Header
-                  Text(
-                    'Pearl Way',
-                    style: AppTypography.display.copyWith(
-                      color: Colors.white,
-                      fontSize: 38,
-                      shadows: [
-                        const Shadow(
-                          offset: Offset(0, 2),
-                          blurRadius: 10,
-                          color: Colors.black38,
-                        ),
-                      ],
-                    ),
+                  Image.asset(
+                    'assets/images/logo_brand.png',
+                    height: 72,
+                    fit: BoxFit.contain,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Your expert companion for the sun-kissed coast.',
                     style: AppTypography.bodyMd.copyWith(
-                      color: Colors.white.withOpacity(0.9),
+                      color: AppColors.primary.withValues(alpha: 0.85),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -329,14 +312,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha: 0.85),
                           borderRadius: BorderRadius.circular(28),
-                          border: Border.all(color: Colors.white.withOpacity(0.3)),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.15),
-                              blurRadius: 30,
-                              offset: const Offset(0, 15),
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 40,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 20),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 15,
+                              spreadRadius: -4,
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),

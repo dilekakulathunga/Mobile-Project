@@ -9,6 +9,7 @@ import 'explore/explore_screen.dart';
 import 'map/interactive_map_screen.dart';
 import 'safety/safety_screen.dart';
 import 'profile/profile_screen.dart';
+import 'profile/trip_planner_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -39,6 +40,64 @@ class _MainNavigationState extends State<MainNavigation> {
         children: _screens,
       ),
       bottomNavigationBar: _buildGlassmorphicNavBar(appState, currentIndex),
+      floatingActionButton: currentIndex == 3
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 84),
+              child: _build3DPlannerButton(context),
+            ),
+    );
+  }
+
+  Widget _build3DPlannerButton(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const TripPlannerScreen()),
+        );
+      },
+      child: Container(
+        width: 58,
+        height: 58,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFF8A65), // Light coral orange
+              AppColors.coral,   // Solid coral orange
+            ],
+          ),
+          boxShadow: [
+            // Ambient glow shadow
+            BoxShadow(
+              color: AppColors.coral.withValues(alpha: 0.4),
+              blurRadius: 16,
+              spreadRadius: 1,
+              offset: const Offset(0, 8),
+            ),
+            // Grounding key shadow
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 6,
+              spreadRadius: -2,
+              offset: const Offset(0, 3),
+            ),
+          ],
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.2),
+            width: 1.5,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.add,
+          color: Colors.white,
+          size: 30,
+        ),
+      ),
     );
   }
 

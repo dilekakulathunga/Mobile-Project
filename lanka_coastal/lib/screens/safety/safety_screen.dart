@@ -152,9 +152,8 @@ class _SafetyScreenState extends State<SafetyScreen> {
       path: phoneNumber.replaceAll(' ', ''),
     );
     try {
-      if (await canLaunchUrl(launchUri)) {
-        await launchUrl(launchUri);
-      } else {
+      final success = await launchUrl(launchUri);
+      if (!success) {
         throw 'Could not launch $launchUri';
       }
     } catch (e) {
@@ -190,9 +189,20 @@ class _SafetyScreenState extends State<SafetyScreen> {
                 onPressed: () => Navigator.pop(context),
               )
             : null,
-        title: Text(
-          'Pearl Way Safety',
-          style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/logo_brand.png',
+              height: 42,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Safety',
+              style: AppTypography.headlineMd.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+            ),
+          ],
         ),
         centerTitle: true,
         actions: [

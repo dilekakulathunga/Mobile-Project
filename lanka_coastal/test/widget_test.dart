@@ -5,6 +5,7 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lanka_coastal/main.dart';
@@ -14,8 +15,8 @@ void main() {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const PearlWayApp());
 
-    // Verify that the splash screen title is present.
-    expect(find.text('Smart Beach'), findsOneWidget);
+    // Verify that the splash screen background images are present.
+    expect(find.byType(Image), findsNWidgets(3));
 
     // Let the timer finish to prevent pending timer assertions
     await tester.pumpAndSettle(const Duration(seconds: 4));

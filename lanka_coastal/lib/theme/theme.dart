@@ -67,15 +67,15 @@ class AppTheme {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: Color(0x33BFC7D1),
-            width: 1,
+            color: Color(0x99BFC7D1),
+            width: 1.5,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: Color(0x33BFC7D1),
-            width: 1,
+            color: Color(0x99BFC7D1),
+            width: 1.5,
           ),
         ),
         focusedBorder: OutlineInputBorder(
